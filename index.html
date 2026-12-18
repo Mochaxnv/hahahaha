@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Mocha Floating UI</title>
+  <style>
+    body {
+      margin: 0;
+      background-color: #0d0e11;
+      color: #ebebeb;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      height: 100vh;
+      overflow: hidden;
+    }
+    #mochaWindow {
+      position: fixed;
+      top: 100px;
+      left: 100px;
+      width: 480px;
+      height: 320px;
+      background-color: #141619;
+      border: 1px solid #00d7ff;
+      box-shadow: 0 0 25px rgba(0, 215, 255, 0.2);
+      z-index: 9999;
+      user-select: none;
+    }
+    #titleBar {
+      background-color: #0f1114;
+      padding: 8px 12px;
+      cursor: move;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #282d32;
+    }
+    #titleBar span {
+      color: #00d7ff;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    .popout-btn {
+      background: #1c1f24;
+      color: #00d7ff;
+      border: 1px solid #00d7ff;
+      font-size: 11px;
+      padding: 2px 8px;
+      cursor: pointer;
+    }
+    .popout-btn:hover {
+      background: #00d7ff;
+      color: #0f1114;
+    }
+    .tabs {
+      display: flex;
+      background-color: #0f1114;
+      border-bottom: 1px solid #282d32;
+    }
+    .tab {
+      flex: 1;
+      padding: 8px;
+      text-align: center;
+      font-size: 13px;
+      color: #a0a5af;
+      cursor: pointer;
+      border-right: 1px solid #282d32;
+    }
+    .tab.active {
+      background-color: #141619;
+      color: #00d7ff;
+    }
+    .content {
+      padding: 16px;
+      font-size: 14px;
+    }
+    .hint {
+      position: fixed;
+      bottom: 15px;
+      left: 15px;
+      color: #555;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="mochaWindow">
+    <div id="titleBar">
+      <span>Mocha</span>
+      <button class="popout-btn" onclick="popOutWindow()">Pop Out ↗</button>
+    </div>
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab(0)">General</div>
+      <div class="tab" onclick="switchTab(1)">Display</div>
+      <div class="tab" onclick="switchTab(2)">Settings</div>
+    </div>
+    <div class="content" id="tabContent">
+      <label><input type="checkbox" checked> Enable Sound Effects</label><br><br>
+      <label><input type="checkbox"> Show Notifications</label>
+    </div>
+  </div>
+
+  <div class="hint">Drag the top bar to move • Press RightShift to hide/show</div>
+
+  <script>
+    const win = document.getElementById("mochaWindow");
+    const titleBar = document.getElementById("titleBar");
+    let isDragging = false, offsetX, offsetY;
+
+    // Drag logic
+    titleBar.addEventListener("mousedown", (e) => {
+      isDragging = true;
+      offsetX = e.clientX - win.offsetLeft;
+      offsetY = e.clientY - win.offsetTop;
+    });
+
+    document.addEventListener("mousemove", (e) => {
+      if (!isDragging) return;
+      win.style.left = (e.clientX - offsetX) + "px";
+      win.style.top = (e.clientY - offsetY) + "px";
+    });
+
+    document.addEventListener("mouseup", () => isDragging = false);
+
+    // Toggle visibility with RightShift
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "ShiftRight") {
+        win.style.display = win.style.display === "none" ? "block" : "none";
+      }
+    });
+
+    // Tab switching
+    const tabData = [
+      '<label><input type="checkbox" checked> Enable Sound Effects</label><br><br><label><input type="checkbox"> Show Notifications</label>',
+      '<label><input type="checkbox"> High Contrast Mode</label><br><br><label><input type="checkbox" checked> Cyan Glow Border</label>',
+      '<button class="popout-btn" onclick="alert(\'Settings Saved!\')">Save Config</button>'
+    ];
+
+    function switchTab(index) {
+      document.querySelectorAll(".tab").forEach((t, i) => {
+        t.classList.toggle("active", i === index);
+      });
+      document.getElementById("tabContent").innerHTML = tabData[index];
+    }
+
+    // Pop out into a separate OS-level mini window
+    function popOutWindow() {
+      const popup = window.open("", "MochaPopup", "width=480,height=340");
+      popup.document.write(document.documentElement.outerHTML);
+      win.style.display = "none";
+    }
+  </script>
+
+</body>
+</html>
